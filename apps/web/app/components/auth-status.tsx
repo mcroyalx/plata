@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { getAccessToken, signOut } from "../lib/auth";
+import { getAccessToken, signOut } from "../../lib/auth";
 
 type Profile = { id: string; email: string | null; role: string };
 
