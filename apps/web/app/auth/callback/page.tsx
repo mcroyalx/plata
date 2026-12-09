@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { saveSession } from "../../lib/auth";
+import { saveSession } from "../../../lib/auth";
 
 export default function AuthCallback() {
   const router = useRouter();
