@@ -31,5 +31,3 @@ export default function AuthCallback() {
 
   return <main className="auth-shell"><section className="auth-card"><Link className="brand auth-brand" href="/"><span className="brand-mark">P</span><span>plata</span></Link><p className="eyebrow">PLATA ACCOUNT</p><h1>Account confirmation</h1><p className="auth-subtitle">{message}</p><Link className="auth-back" href="/auth">Return to sign in</Link></section></main>;
 }
-
-import Link from "next/link";
