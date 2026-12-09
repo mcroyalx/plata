@@ -1,3 +1,5 @@
+import AuthStatus from "./components/auth-status";
+
 const assets = [
   { name: "USD balance", type: "Cash", amount: "$24,500.00", change: "Available" },
   { name: "Digital infrastructure", type: "Digital asset", amount: "$18,250.00", change: "Demo" },
@@ -43,6 +45,7 @@ export default function Home() {
           <div className="breadcrumb">Workspace <span>/</span> Overview</div>
           <div className="topbar-right">
             <span className="environment"><i /> PREVIEW</span>
+            <AuthStatus />
             <button className="icon-button" type="button" aria-label="Notifications">⌁</button>
             <div className="avatar small">P</div>
           </div>

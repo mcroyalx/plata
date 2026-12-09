@@ -11,7 +11,16 @@ Configure these variables in `apps/api/.env`:
 
 The publishable key is not a service-role key. It is used only by the API to identify the project when validating a user's bearer token. Never put a secret/service-role key in the browser or commit any project key to Git.
 
-The frontend sign-in flow is a separate integration step. Until it is configured, authenticated API routes return a clear not-configured response.
+The web app now includes email/password sign-in, registration, an email-confirmation callback, token refresh, and sign-out. It calls Supabase Auth directly with the public publishable key; the API independently validates each bearer token before returning a profile.
+
+The current preview keeps the Supabase session in `sessionStorage` so it is cleared when the browser tab session ends. This is a prototype convenience, not the preferred production session model: before production, move refresh/session handling behind a server-side BFF using Secure, HttpOnly, SameSite cookies and add CSRF protection.
+
+Configure these browser variables in `apps/web/.env.local` (the publishable key is public by design):
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+
+Configure `API_INTERNAL_URL` in the Next.js server environment to point at the API. The `/api/backend/*` rewrite keeps API calls same-origin from the browser.
 
 ## Application roles
 
@@ -38,8 +47,8 @@ This does not make a privileged database connection safe by itself. Keep databas
 This is an authentication and authorization foundation, not a production financial account system. It does not implement wallet custody, asset issuance, transfers, payments, investment execution, or user-to-user asset ownership.
 
 Before production:
-1. Configure Supabase Auth providers, redirect URLs, email verification, and rate limits.
-2. Add a real frontend sign-in/session flow and secure session handling.
+1. Configure Supabase Auth providers, email verification, rate limits, and allowed redirects for `/auth/callback` in development and production.
+2. Replace the prototype `sessionStorage` session with a server-side BFF using Secure, HttpOnly, SameSite cookies and CSRF protection.
 3. Replace the broad database owner connection with a least-privilege API role.
 4. Define audited role assignment, revocation, session invalidation, MFA, and admin recovery procedures.
 5. Add integration tests for invalid, expired, and revoked sessions and every role boundary.
