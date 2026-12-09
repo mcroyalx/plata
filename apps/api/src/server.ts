@@ -5,7 +5,7 @@ import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import { PrismaClient, type AppRole } from "@prisma/client";
 
 const prisma = process.env.DATABASE_URL ? new PrismaClient() : null;
-const supabaseUrl = process.env.SUPABASE_URL?.replace(/\\/$/, "");
+const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/$/, "");
 const supabasePublishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
 
 const app = Fastify({
@@ -38,7 +38,7 @@ async function resolveAuthenticatedUser(
 ): Promise<AuthenticatedUser | null> {
   const authorization = request.headers.authorization;
   const tokenMatch = typeof authorization === "string"
-    ? authorization.match(/^Bearer\\s+(.+)$/i)
+    ? authorization.match(/^Bearer\s+(.+)$/i)
     : null;
 
   if (!tokenMatch) {
@@ -106,7 +106,7 @@ async function resolveAuthenticatedUser(
 app.get("/health", async () => ({
   status: "ok",
   service: "plata-api",
-  version: "0.3.0",
+  version: "0.2.0",
   timestamp: new Date().toISOString()
 }));
 
