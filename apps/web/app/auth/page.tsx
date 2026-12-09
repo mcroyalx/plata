@@ -3,7 +3,7 @@
 import { type FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { signIn, signUp } from "../lib/auth";
+import { signIn, signUp } from "../../lib/auth";
 
 export default function AuthPage() {
   const router = useRouter();
