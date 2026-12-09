@@ -23,23 +23,39 @@ enum AssetStatus {
   RETIRED
 }
 
+enum AppRole {
+  USER
+  REVIEWER
+  ADMIN
+}
+
 model Asset {
-  id                String      @id @default(cuid())
-  slug              String      @unique
-  name              String
-  symbol            String?
-  assetClass        AssetClass
-  status            AssetStatus @default(DRAFT)
-  description       String?
-  issuerName        String?
-  jurisdiction      String?
-  legalTermsUrl     String?
-  transferRestricted Boolean    @default(true)
-  metadata          Json?
-  createdAt         DateTime    @default(now())
-  updatedAt         DateTime    @updatedAt
+  id                 String      @id @default(cuid())
+  slug               String      @unique
+  name               String
+  symbol             String?
+  assetClass         AssetClass
+  status             AssetStatus @default(DRAFT)
+  description        String?
+  issuerName         String?
+  jurisdiction       String?
+  legalTermsUrl      String?
+  transferRestricted Boolean     @default(true)
+  metadata           Json?
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
 
   @@index([assetClass, status])
   @@index([issuerName])
   @@map("assets")
+}
+
+model UserProfile {
+  id         String   @id @default(cuid())
+  authUserId String   @unique @db.Uuid
+  role       AppRole  @default(USER)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("user_profiles")
 }
