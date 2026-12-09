@@ -40,9 +40,21 @@ This statement has **not** been run. Enabling RLS without policies blocks access
 
 Keep database credentials server-side. Never expose a database password, Supabase secret key, or service-role key in the web app. Use a least-privilege server connection and add explicit policies before any client-side table access.
 
-## Prisma workflow
+## Prisma migration baseline
 
-From the repository root:
+The first asset table was created through the Supabase management connection, not through Prisma CLI. Supabase records that operation in its own migration history; this does **not** automatically create Prisma's `_prisma_migrations` baseline.
+
+Before using Prisma migrations against this hosted database:
+
+1. Configure `DATABASE_URL` and `DIRECT_URL` locally using the Connect panel values.
+2. Confirm that the live `public.assets` schema matches `apps/api/prisma/migrations/20261209110000_init/migration.sql`.
+3. Register the existing migration as already applied. This command updates Prisma's migration ledger; it does not rerun the SQL:
+
+```bash
+pnpm --filter @plata/api exec prisma migrate resolve --applied 20261209110000_init --schema prisma/schema.prisma
+```
+
+Only after the baseline is confirmed should future reviewed migrations be deployed with:
 
 ```bash
 pnpm db:generate
@@ -51,4 +63,8 @@ pnpm typecheck
 pnpm build
 ```
 
-Do not run schema-changing migrations against the hosted project until the migration has been reviewed and the RLS/access model is settled.
+Do not run `migrate dev` against the hosted database. Keep schema changes in reviewed migration files and use a separate local database for development.
+
+## Current access-control verification
+
+At the last check, `anon` and `authenticated` had no SELECT, INSERT, UPDATE, or DELETE grants on `public.assets`. This reduces current Data API exposure, but it does not replace RLS. Supabase still reports RLS disabled. Keep the table server-side only and do not grant client roles access until the intended policies have been reviewed.
