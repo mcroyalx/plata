@@ -11,7 +11,7 @@ Configure these variables in `apps/api/.env`:
 
 The publishable key is not a service-role key. It is used only by the API to identify the project when validating a user's bearer token. Never put a secret/service-role key in the browser or commit any project key to Git.
 
-The frontend sign-in flow is a separate integration step. Until it is configured, authenticated API routes return a clear not-configured response.
+The web app now includes email/password sign-in, registration, an email-confirmation callback, token refresh, and sign-out. It calls Supabase Auth directly with the public publishable key; the API independently validates each bearer token before returning a profile.\n\nThe current preview keeps the Supabase session in `sessionStorage` so it is cleared when the browser tab session ends. This is a prototype convenience, not the preferred production session model: before production, move refresh/session handling behind a server-side BFF using Secure, HttpOnly, SameSite cookies and add CSRF protection.\n\nConfigure these browser variables in `apps/web/.env.local` (the publishable key is public by design):\n\n- `NEXT_PUBLIC_SUPABASE_URL`\n- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`\n\nConfigure `API_INTERNAL_URL` in the Next.js server environment to point at the API. The `/api/backend/*` rewrite keeps API calls same-origin from the browser.
 
 ## Application roles
 
