@@ -14,6 +14,7 @@ Plata is being designed as a modular financial platform for discovering, holding
 - `docs/architecture.md` — target system architecture and boundaries.
 - `docs/security.md` — initial security principles and threat areas.
 - `docs/data-model.md` — asset registry data model and local database setup.
+- `docs/supabase-setup.md` — hosted PostgreSQL connection, Prisma configuration and security gates.
 - `docs/roadmap.md` — staged delivery plan.
 
 ## Requirements
