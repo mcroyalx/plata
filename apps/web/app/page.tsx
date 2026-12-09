@@ -45,6 +45,7 @@ export default function Home() {
           <div className="breadcrumb">Workspace <span>/</span> Overview</div>
           <div className="topbar-right">
             <span className="environment"><i /> PREVIEW</span>
+            <AuthStatus />
             <button className="icon-button" type="button" aria-label="Notifications">⌁</button>
             <div className="avatar small">P</div>
           </div>
