@@ -11,6 +11,8 @@ const activity = [
   { title: "Exchange", detail: "Trading is not enabled in this preview", time: "—", status: "Unavailable" }
 ];
 
+import AuthStatus from "./components/auth-status";
+
 function ArrowUpRight() {
   return <span aria-hidden="true" className="arrow">↗</span>;
 }
