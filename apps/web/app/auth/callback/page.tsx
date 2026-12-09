@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";\nimport Link from "next/link";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { saveSession } from "../../lib/auth";
 
 export default function AuthCallback() {
