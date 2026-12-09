@@ -1,3 +1,5 @@
+import AuthStatus from "./components/auth-status";
+
 const assets = [
   { name: "USD balance", type: "Cash", amount: "$24,500.00", change: "Available" },
   { name: "Digital infrastructure", type: "Digital asset", amount: "$18,250.00", change: "Demo" },
@@ -10,8 +12,6 @@ const activity = [
   { title: "Asset registry", detail: "Demo assets loaded locally", time: "Today", status: "Demo" },
   { title: "Exchange", detail: "Trading is not enabled in this preview", time: "—", status: "Unavailable" }
 ];
-
-import AuthStatus from "./components/auth-status";
 
 function ArrowUpRight() {
   return <span aria-hidden="true" className="arrow">↗</span>;
