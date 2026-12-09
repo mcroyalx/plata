@@ -54,6 +54,8 @@ app.get("/v1/assets", async (_request, reply) => {
 
   try {
     const assets = await prisma.asset.findMany({
+      // This route is public: only publish approved records and a minimal public field set.
+      where: { status: "ACTIVE" },
       orderBy: { createdAt: "desc" },
       take: 100,
       select: {
@@ -62,14 +64,8 @@ app.get("/v1/assets", async (_request, reply) => {
         name: true,
         symbol: true,
         assetClass: true,
-        status: true,
         description: true,
-        issuerName: true,
-        jurisdiction: true,
-        legalTermsUrl: true,
-        transferRestricted: true,
-        createdAt: true,
-        updatedAt: true
+        createdAt: true
       }
     });
 
