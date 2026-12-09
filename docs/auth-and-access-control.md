@@ -47,8 +47,8 @@ This does not make a privileged database connection safe by itself. Keep databas
 This is an authentication and authorization foundation, not a production financial account system. It does not implement wallet custody, asset issuance, transfers, payments, investment execution, or user-to-user asset ownership.
 
 Before production:
-1. Configure Supabase Auth providers, redirect URLs, email verification, and rate limits.
-2. Add a real frontend sign-in/session flow and secure session handling.
+1. Configure Supabase Auth providers, email verification, rate limits, and allowed redirects for `/auth/callback` in development and production.
+2. Replace the prototype `sessionStorage` session with a server-side BFF using Secure, HttpOnly, SameSite cookies and CSRF protection.
 3. Replace the broad database owner connection with a least-privilege API role.
 4. Define audited role assignment, revocation, session invalidation, MFA, and admin recovery procedures.
 5. Add integration tests for invalid, expired, and revoked sessions and every role boundary.
