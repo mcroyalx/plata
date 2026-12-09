@@ -1,5 +1,10 @@
+import "dotenv/config";
+
 import { randomUUID } from "node:crypto";
 import Fastify from "fastify";
+import { PrismaClient } from "@prisma/client";
+
+const prisma = process.env.DATABASE_URL ? new PrismaClient() : null;
 
 const app = Fastify({
   logger: {
@@ -10,24 +15,77 @@ const app = Fastify({
   genReqId: () => randomUUID()
 });
 
+app.addHook("onClose", async () => {
+  if (prisma) await prisma.$disconnect();
+});
+
 app.get("/health", async () => ({
   status: "ok",
   service: "plata-api",
-  version: "0.1.0",
+  version: "0.2.0",
   timestamp: new Date().toISOString()
 }));
 
 app.get("/ready", async (_request, reply) => {
-  // Extend this check when real dependencies (database, cache) are introduced.
-  return reply.code(200).send({ status: "ready" });
+  if (!prisma) {
+    return reply.code(503).send({
+      status: "not_ready",
+      dependencies: { database: "not_configured" }
+    });
+  }
+
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    return { status: "ready", dependencies: { database: "connected" } };
+  } catch (error) {
+    app.log.error({ err: error }, "Database readiness check failed");
+    return reply.code(503).send({
+      status: "not_ready",
+      dependencies: { database: "unavailable" }
+    });
+  }
+});
+
+// Read-only registry endpoint. Asset creation and issuance are intentionally not exposed yet.
+app.get("/v1/assets", async (_request, reply) => {
+  if (!prisma) {
+    return reply.code(503).send({ error: "database_not_configured" });
+  }
+
+  try {
+    const assets = await prisma.asset.findMany({
+      // This route is public: only publish approved records and a minimal public field set.
+      where: { status: "ACTIVE" },
+      orderBy: { createdAt: "desc" },
+      take: 100,
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+        symbol: true,
+        assetClass: true,
+        description: true,
+        createdAt: true
+      }
+    });
+
+    return { data: assets, pagination: { limit: 100, returned: assets.length } };
+  } catch (error) {
+    app.log.error({ err: error }, "Asset registry query failed");
+    return reply.code(503).send({ error: "asset_registry_unavailable" });
+  }
 });
 
 const port = Number(process.env.PORT ?? 4000);
 const host = process.env.HOST ?? "0.0.0.0";
 
-try {
-  await app.listen({ port, host });
-} catch (error) {
-  app.log.error(error);
-  process.exit(1);
+async function start(): Promise<void> {
+  try {
+    await app.listen({ port, host });
+  } catch (error) {
+    app.log.error(error);
+    process.exit(1);
+  }
 }
+
+void start();
