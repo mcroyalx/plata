@@ -1,13 +1,17 @@
 {
   "name": "plata",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "packageManager": "pnpm@10.8.1",
   "engines": { "node": ">=22" },
   "scripts": {
     "dev:web": "pnpm --filter @plata/web dev",
     "dev:api": "pnpm --filter @plata/api dev",
+    "dev:db": "docker compose up -d db",
     "build": "pnpm --filter @plata/web build && pnpm --filter @plata/api build",
-    "typecheck": "pnpm --filter @plata/web typecheck && pnpm --filter @plata/api typecheck"
+    "typecheck": "pnpm --filter @plata/web typecheck && pnpm --filter @plata/api typecheck",
+    "db:generate": "pnpm --filter @plata/api db:generate",
+    "db:migrate:dev": "pnpm --filter @plata/api db:migrate:dev",
+    "db:studio": "pnpm --filter @plata/api db:studio"
   }
 }
