@@ -1,6 +1,6 @@
 # Supabase setup
 
-The existing Supabase project is used as the hosted PostgreSQL environment. The API continues to access PostgreSQL through Prisma; browser code must never receive database credentials.
+The existing Supabase project is used as the hosted PostgreSQL environment. The API accesses PostgreSQL through Prisma; browser code must never receive database credentials.
 
 ## Connection configuration
 
@@ -19,26 +19,25 @@ DIRECT_URL="postgresql://postgres.PROJECT_REF:DB_PASSWORD@POOLER_HOST:5432/postg
 
 Prisma uses `DATABASE_URL` for normal queries and `DIRECT_URL` for migration operations. Local development may use the local PostgreSQL values in `.env.example`.
 
+## Authentication configuration
+
+See [Authentication and access control](./auth-and-access-control.md). The API requires `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` to validate bearer tokens. These values belong in `apps/api/.env`; never use a service-role or secret key in the frontend.
+
 ## Current database state
 
 - PostgreSQL 17 project is healthy.
 - `public.assets` exists and is empty.
 - The initial asset registry schema is installed.
+- The authentication/RBAC migration is proposed in PR #3 and has **not** been applied to the hosted project.
 - No production asset records, token issuance, custody, payments, or trading are present.
 
-## Security gate: RLS
+## Security status
 
-Supabase's security advisor currently reports Row Level Security disabled on `public.assets`. Treat this as a critical issue until row access is explicitly secured. Do not expose this table through the browser or a public Data API.
+The currently deployed hosted schema still has RLS disabled on `public.assets`. The earlier access check found no SELECT, INSERT, UPDATE, or DELETE grants for `anon` and `authenticated`, which reduces Data API exposure but does not replace RLS.
 
-The minimal deny-by-default switch is:
+PR #3 adds a reviewed migration that enables RLS on `assets` and `user_profiles`, revokes browser-role table privileges, and creates no client policies. This migration has not been applied to the hosted project. Until it is reviewed and applied, keep the tables server-side only and do not grant browser roles access.
 
-```sql
-ALTER TABLE "public"."assets" ENABLE ROW LEVEL SECURITY;
-```
-
-This statement has **not** been run. Enabling RLS without policies blocks access for the `anon` and `authenticated` client roles. Before creating policies, define the intended access model (for example: public read of approved registry entries, privileged server-side writes, and authenticated administrative review). Do not add a blanket `TO authenticated USING (true)` policy.
-
-Keep database credentials server-side. Never expose a database password, Supabase secret key, or service-role key in the web app. Use a least-privilege server connection and add explicit policies before any client-side table access.
+Do not add a blanket `TO authenticated USING (true)` policy. Any future client access must have an explicit ownership or public-read rule reviewed before it is granted.
 
 ## Prisma migration baseline
 
@@ -64,7 +63,3 @@ pnpm build
 ```
 
 Do not run `migrate dev` against the hosted database. Keep schema changes in reviewed migration files and use a separate local database for development.
-
-## Current access-control verification
-
-At the last check, `anon` and `authenticated` had no SELECT, INSERT, UPDATE, or DELETE grants on `public.assets`. This reduces current Data API exposure, but it does not replace RLS. Supabase still reports RLS disabled. Keep the table server-side only and do not grant client roles access until the intended policies have been reviewed.
